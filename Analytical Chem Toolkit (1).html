@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Analytical Chem Toolkit</title>
+<meta name="claude:search" content="A calibration curve calculator for analytical chemistry students and lab analysts. Paste concentration and response data to get slope, intercept, R², LOD, LOQ, residual plot, unknown sample concentrations, %RSD and recovery, then download a one-page PDF report. Also has solution prep, about 30 bench calculators (pH, buffers, serial dilution, titrations, t-tests, uncertainty, chromatography, electrochemistry), reference tables for indicators, pKa values and primary standards, and a detailed analytical chemistry guide. Clean lab-notebook look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f4f7f8;--card:#fff;--ink:#12263a;--mute:#5b6b7a;--line:#d5dde3;--acc:#0b7f86;--accfg:#fff;--warn:#a65a00;--warnbg:#fff3df;--bad:#b3261e;--badbg:#fde8e6;--ok:#17703a;--okbg:#e4f5ea;--grid:#e6edf0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a24;--card:#152634;--ink:#e6eef4;--mute:#93a6b5;--line:#2a3f50;--acc:#3cc2c9;--accfg:#06232a;--warn:#ffc069;--warnbg:#3a2c12;--bad:#ff8c84;--badbg:#3d1a18;--ok:#7ddba0;--okbg:#123222;--grid:#17303f}}
+:root[data-theme="dark"]{--bg:#0e1a24;--card:#152634;--ink:#e6eef4;--mute:#93a6b5;--line:#2a3f50;--acc:#3cc2c9;--accfg:#06232a;--warn:#ffc069;--warnbg:#3a2c12;--bad:#ff8c84;--badbg:#3d1a18;--ok:#7ddba0;--okbg:#123222;--grid:#17303f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;margin:.3em 0 .2em;font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.25rem;margin:0 0 12px;font-weight:600}
+.sub{color:var(--mute);max-width:56ch;margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+.row{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media(max-width:700px){.row{grid-template-columns:1fr}}
+label{display:block;font-size:.85rem;color:var(--mute);margin:8px 0 4px}
+textarea,input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+textarea{min-height:150px;font-family:ui-monospace,Menlo,monospace;font-size:.9rem}
+textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-weight:600;border:1px solid var(--acc);background:var(--acc);color:var(--accfg);border-radius:6px;padding:9px 14px;cursor:pointer}
+button.alt{background:transparent;color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:6px 0 14px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg)}
+.stat b{display:block;font-size:1.35rem}.stat span{font-size:.8rem;color:var(--mute)}
+.msg{padding:8px 12px;border-radius:6px;margin:6px 0;font-size:.92rem}
+.msg.w{background:var(--warnbg);color:var(--warn)}.msg.e{background:var(--badbg);color:var(--bad)}.msg.g{background:var(--okbg);color:var(--ok)}
+.eq{font-family:ui-monospace,Menlo,monospace;font-size:1.05rem;margin:4px 0 10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+svg{width:100%;height:auto;display:block}
+.small{font-size:.82rem;color:var(--mute)}
+.theme{float:right;padding:4px 10px;font-size:.8rem}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{background:var(--card);color:var(--ink);border-color:var(--line)}
+.tabs button[aria-pressed="true"]{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600}
+.gd p,.gd li{max-width:70ch}
+.gd table{margin:8px 0}
+.gd code{font-family:ui-monospace,Menlo,monospace;background:var(--bg);padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+<button class="alt theme" id="theme" type="button">Dark / light</button>
+<h1>Analytical Chem Toolkit</h1>
+<p class="sub">Calibration curves, 30 bench calculators, reference tables and a detailed guide for working chemists and students.</p>
+
+<div class="tabs"><button type="button" id="b-calc" aria-pressed="true">Calibration calculator</button><button type="button" id="b-prep" aria-pressed="false">Solution prep</button><button type="button" id="b-tools" aria-pressed="false">Chemist tools</button><button type="button" id="b-ref" aria-pressed="false">Reference tables</button><button type="button" id="b-guide" aria-pressed="false">Guide to analytical chemistry</button></div>
+<div id="tab-calc">
+<section class="card">
+<h2>1. Calibration data</h2>
+<div class="row">
+<div>
+<label for="data">Concentration and response, one pair per line (paste from Excel or upload a CSV)</label>
+<textarea id="data" spellcheck="false" placeholder="1&#9;0.11&#10;2&#9;0.20&#10;3&#9;0.31"></textarea>
+<div class="bar"><button id="ex" class="alt" type="button">Load example</button><input id="file" type="file" accept=".csv,.txt,.tsv" style="width:auto"></div>
+</div>
+<div>
+<div class="row">
+<div><label for="cu">Concentration unit</label><input id="cu" value="mg/L"></div>
+<div><label for="ru">Response unit</label><input id="ru" value="AU"></div>
+</div>
+<label for="r2lim">Minimum R²</label><input id="r2lim" type="number" step="0.001" value="0.995">
+<div class="row">
+<div><label for="rsdlim">Maximum %RSD</label><input id="rsdlim" type="number" step="0.1" value="5"></div>
+<div><label for="reclo">Recovery low %</label><input id="reclo" type="number" value="80"></div>
+</div>
+<label for="rechi">Recovery high %</label><input id="rechi" type="number" value="120">
+</div>
+</div>
+</section>
+
+<section class="card" id="res" hidden>
+<h2>2. Calibration result</h2>
+<div class="eq" id="eq"></div>
+<div class="stats" id="stats"></div>
+<div id="warns"></div>
+<div class="row"><div id="chart"></div><div id="resid"></div></div>
+<div class="bar"><button id="pdf" type="button">Download PDF report</button></div>
+</section>
+
+<section class="card" id="samp" hidden>
+<h2>3. Unknown samples</h2>
+<div class="row">
+<div><label for="sy">Sample responses, one per line (replicates welcome)</label><textarea id="sy" style="min-height:100px" placeholder="0.25&#10;0.26&#10;0.24"></textarea></div>
+<div><label for="df">Dilution factor</label><input id="df" type="number" step="any" value="1"></div>
+</div>
+<div id="sout"></div>
+</section>
+
+<section class="card" id="prec" hidden>
+<h2>4. Precision and recovery</h2>
+<div class="row">
+<div><label for="rep">Replicate readings (same sample), one per line</label><textarea id="rep" style="min-height:100px" placeholder="2.45&#10;2.50&#10;2.47"></textarea></div>
+<div>
+<label for="sp">Spiked amount</label><input id="sp" type="number" step="any">
+<label for="me">Measured amount</label><input id="me" type="number" step="any">
+</div>
+</div>
+<div id="pout"></div>
+</section>
+
+</div>
+
+<div id="tab-prep" hidden>
+<section class="card">
+<h2>Dilution: C1·V1 = C2·V2</h2>
+<p class="small">Fill in any three boxes and leave one empty. Use the same units for both concentrations and for both volumes.</p>
+<div class="row"><div><label for="d1">C1 (stock concentration)</label><input id="d1" type="number" step="any"><label for="d2">V1 (stock volume)</label><input id="d2" type="number" step="any"></div><div><label for="d3">C2 (final concentration)</label><input id="d3" type="number" step="any"><label for="d4">V2 (final volume)</label><input id="d4" type="number" step="any"></div></div>
+<div class="msg g" id="dout"></div>
+</section>
+<section class="card">
+<h2>Weigh a solid for a molar solution</h2>
+<div class="row"><div><label for="mw">Molar mass (g/mol)</label><input id="mw" type="number" step="any"><label for="mm">Target concentration (mol/L)</label><input id="mm" type="number" step="any"></div><div><label for="mv">Final volume (mL)</label><input id="mv" type="number" step="any"></div></div>
+<div class="msg g" id="mout"></div>
+<p class="small">Mass (g) = concentration (mol/L) × volume (L) × molar mass (g/mol). Use the purity on the bottle if it is below 100%.</p>
+</section>
+</div>
+
+<div id='tab-tools' hidden></div>
+<div id='tab-ref' class='gd' hidden><section class="card"><h2>Reference tables</h2><p class="small">Typical values at 25 °C. Always confirm against your reagent label or method.</p>
+<details open><summary>Acid–base indicators</summary><div class="scroll"><table><tr><th>Indicator</th><th>pH range</th><th>Colour change</th></tr><tr><td>Methyl orange</td><td>3.1–4.4</td><td>red → yellow</td></tr><tr><td>Bromocresol green</td><td>3.8–5.4</td><td>yellow → blue</td></tr><tr><td>Methyl red</td><td>4.4–6.2</td><td>red → yellow</td></tr><tr><td>Bromothymol blue</td><td>6.0–7.6</td><td>yellow → blue</td></tr><tr><td>Phenol red</td><td>6.8–8.4</td><td>yellow → red</td></tr><tr><td>Phenolphthalein</td><td>8.3–10.0</td><td>colourless → pink</td></tr><tr><td>Thymolphthalein</td><td>9.3–10.5</td><td>colourless → blue</td></tr></table></div><p class="small">Pick an indicator whose range sits on the steep part of the titration curve at the equivalence pH.</p></details>
+<details><summary>pKa values of common acids and buffers</summary><div class="scroll"><table><tr><th>Species</th><th>pKa</th><th>Useful buffer range</th></tr><tr><td>Formic acid</td><td>3.75</td><td>2.8–4.8</td></tr><tr><td>Citric acid</td><td>3.13, 4.76, 6.40</td><td>2.1–7.4</td></tr><tr><td>Acetic acid</td><td>4.76</td><td>3.8–5.8</td></tr><tr><td>MES</td><td>6.10</td><td>5.5–6.7</td></tr><tr><td>Carbonic acid</td><td>6.35, 10.33</td><td>5.4–7.4, 9.3–11.3</td></tr><tr><td>Phosphoric acid</td><td>2.15, 7.20, 12.35</td><td>6.2–8.2 (pKa2)</td></tr><tr><td>HEPES</td><td>7.48</td><td>6.8–8.2</td></tr><tr><td>Tris</td><td>8.07</td><td>7.1–9.1</td></tr><tr><td>Boric acid</td><td>9.24</td><td>8.2–10.2</td></tr><tr><td>Ammonium</td><td>9.25</td><td>8.3–10.3</td></tr><tr><td>Oxalic acid</td><td>1.25, 4.27</td><td>–</td></tr><tr><td>Benzoic acid</td><td>4.20</td><td>3.2–5.2</td></tr></table></div><p class="small">Tris pKa changes by about −0.03 per °C. Phosphate and borate buffers can interfere with some assays.</p></details>
+<details><summary>Primary standards</summary><div class="scroll"><table><tr><th>Compound</th><th>Molar mass (g/mol)</th><th>Standardises</th></tr><tr><td>Potassium hydrogen phthalate (KHP)</td><td>204.22</td><td>NaOH, KOH</td></tr><tr><td>Sodium carbonate (dried)</td><td>105.99</td><td>HCl, H₂SO₄</td></tr><tr><td>Sodium oxalate</td><td>134.00</td><td>KMnO₄</td></tr><tr><td>Potassium dichromate</td><td>294.18</td><td>Fe²⁺, thiosulfate</td></tr><tr><td>Potassium iodate</td><td>214.00</td><td>thiosulfate</td></tr><tr><td>Sodium chloride</td><td>58.44</td><td>AgNO₃</td></tr><tr><td>Calcium carbonate</td><td>100.09</td><td>EDTA (dissolve in HCl)</td></tr><tr><td>EDTA disodium dihydrate</td><td>372.24</td><td>Metal solutions</td></tr></table></div></details>
+<details><summary>Concentrated reagents</summary><div class="scroll"><table><tr><th>Reagent</th><th>Typical % w/w</th><th>Density (g/mL)</th><th>Molarity (approx.)</th></tr><tr><td>HCl</td><td>37</td><td>1.19</td><td>12.1</td></tr><tr><td>HNO₃</td><td>69</td><td>1.41</td><td>15.4</td></tr><tr><td>H₂SO₄</td><td>98</td><td>1.84</td><td>18.4</td></tr><tr><td>H₃PO₄</td><td>85</td><td>1.69</td><td>14.7</td></tr><tr><td>HClO₄</td><td>70</td><td>1.67</td><td>11.6</td></tr><tr><td>Acetic acid (glacial)</td><td>99.7</td><td>1.05</td><td>17.4</td></tr><tr><td>NH₃ solution</td><td>28</td><td>0.90</td><td>14.8</td></tr></table></div><p class="small">Check the bottle, since lots vary. The “Chemist tools” tab has a converter from % w/w and density to molarity.</p></details>
+<details><summary>Solvent UV cut-offs (1 cm cell)</summary><div class="scroll"><table><tr><th>Solvent</th><th>Cut-off (nm)</th></tr><tr><td>Water, acetonitrile</td><td>190</td></tr><tr><td>Hexane</td><td>195</td></tr><tr><td>Methanol</td><td>205</td></tr><tr><td>Ethanol</td><td>210</td></tr><tr><td>THF</td><td>212</td></tr><tr><td>Dichloromethane</td><td>233</td></tr><tr><td>Chloroform</td><td>245</td></tr><tr><td>Ethyl acetate</td><td>256</td></tr><tr><td>DMSO</td><td>268</td></tr><tr><td>Toluene</td><td>284</td></tr><tr><td>Acetone</td><td>330</td></tr></table></div><p class="small">Do not measure below the cut-off of your solvent. For HPLC-UV choose a mobile phase that is transparent at your detection wavelength.</p></details>
+<details><summary>Which technique for which question?</summary><div class="scroll"><table><tr><th>Question</th><th>Good first choice</th></tr><tr><td>Trace metals at ppb–ppt</td><td>ICP-MS</td></tr><tr><td>Metals at ppm</td><td>Flame AAS, ICP-OES</td></tr><tr><td>Volatile organics, solvents</td><td>GC-FID, GC-MS, headspace GC</td></tr><tr><td>Non-volatile or polar organics</td><td>HPLC-UV, LC-MS</td></tr><tr><td>Anions and cations in water</td><td>Ion chromatography</td></tr><tr><td>Water content</td><td>Karl Fischer titration</td></tr><tr><td>Assay of an acid, base or metal ion</td><td>Titration</td></tr><tr><td>Functional groups, polymer or material ID</td><td>FTIR</td></tr><tr><td>Full structure of an organic compound</td><td>NMR with MS</td></tr><tr><td>Crystal form, phase ID</td><td>XRD</td></tr><tr><td>Thermal behaviour, moisture, decomposition</td><td>DSC, TGA</td></tr><tr><td>Particle size</td><td>Laser diffraction, DLS</td></tr><tr><td>pH, ion activity, redox potential</td><td>Electrodes, potentiometry</td></tr></table></div></details>
+<details><summary>Useful constants</summary><ul><li>R = 8.314 J/(mol·K); F = 96485 C/mol; Avogadro 6.022×10²³ mol⁻¹</li><li>Kw = 1.0×10⁻¹⁴ at 25 °C; pKw falls to about 13.0 at 50 °C</li><li>Nernst slope: 59.16 mV per decade for n = 1 at 25 °C</li><li>Molar volume of an ideal gas: 22.41 L at 0 °C, 24.47 L at 25 °C (1 atm)</li><li>Water density at 20 °C: 0.9982 g/mL; at 25 °C: 0.9970 g/mL</li></ul></details>
+</section></div>
+
+<div id="tab-guide" class="gd" hidden>
+<section class="card">
+<h2>Guide to analytical chemistry</h2>
+<p class="small">Tap a heading to open it.</p>
+<details open><summary>What analytical chemistry is</summary><p>Analytical chemistry answers two questions about a sample: <b>what is in it</b> (qualitative) and <b>how much is there</b> (quantitative). It sits behind food safety testing, drug quality control, environmental monitoring and forensic work. The substance you measure is the <b>analyte</b>. Everything else in the sample is the <b>matrix</b>.</p></details>
+<details><summary>The analytical workflow</summary><ol><li>Define the problem: which analyte, what concentration range, how accurate.</li><li>Sample the material so it represents the whole.</li><li>Prepare the sample: dissolve, extract, filter, dilute or digest.</li><li>Measure with a suitable technique, alongside blanks and standards.</li><li>Calculate the result and its uncertainty.</li><li>Validate and report.</li></ol></details>
+<details><summary>Sampling and sample preparation</summary><p>Most large errors happen before the instrument. A bad sample cannot be fixed by a good instrument. Collect enough material, mix it well, label it, and store it so the analyte does not degrade or get lost. Common preparation steps are grinding, extraction, filtration (often 0.45 or 0.22 µm for liquid chromatography), acid digestion for metals, and dilution into the working range.</p></details>
+<details><summary>Blanks, standards and controls</summary><ul><li><b>Blank:</b> everything except the analyte. It shows contamination and background signal.</li><li><b>Standard:</b> a solution of known concentration, used to build the calibration.</li><li><b>Spiked sample:</b> sample with a known amount added, used to calculate recovery.</li><li><b>Replicates:</b> repeat measurements that show precision.</li></ul></details>
+<details><summary>Calibration methods</summary><table><tr><th>Method</th><th>How it works</th><th>Use it when</th></tr><tr><td>External standard</td><td>Plot response against concentration of separate standards</td><td>The matrix is simple (this app)</td></tr><tr><td>Internal standard</td><td>Add the same known amount of a reference compound to everything and plot the response ratio</td><td>Injection volume or instrument drift varies</td></tr><tr><td>Standard addition</td><td>Add increasing known amounts of analyte to the sample itself and extrapolate to the x-intercept</td><td>The matrix changes the signal</td></tr></table></details>
+<details><summary>Linear regression and the calibration curve</summary><p>The fitted line is <code>y = mx + b</code>. The slope <code>m</code> is the sensitivity. R² shows how closely points follow the line, but a high R² alone does not prove linearity. Always look at the residual plot: residuals should scatter randomly around zero. A curve or fan shape means the model is wrong. Use the line only inside the range of your standards, and use at least 5 levels spread evenly.</p></details>
+<details><summary>Key performance terms</summary><table><tr><th>Term</th><th>Meaning</th></tr><tr><td>Accuracy</td><td>How close the result is to the true value</td></tr><tr><td>Precision</td><td>How close repeated results are to each other (%RSD)</td></tr><tr><td>Linearity and range</td><td>The concentration interval where response is proportional to concentration</td></tr><tr><td>LOD</td><td>Lowest amount you can detect: 3.3·s(y/x)/m</td></tr><tr><td>LOQ</td><td>Lowest amount you can quantify reliably: 10·s(y/x)/m</td></tr><tr><td>Selectivity</td><td>Ability to measure the analyte without interference</td></tr><tr><td>Recovery</td><td>Measured ÷ added × 100</td></tr><tr><td>Robustness</td><td>Resistance to small changes in method conditions</td></tr></table><p>Accurate and precise are different things. A method can give tightly grouped results that are all wrong.</p></details>
+<details><summary>Errors and basic statistics</summary><ul><li><b>Systematic error:</b> pushes every result the same way (miscalibrated balance, wrong standard). Repeating does not remove it.</li><li><b>Random error:</b> scatter from small uncontrolled changes. Averaging reduces it.</li><li><b>Gross error:</b> a mistake such as a spill or misreading. Repeat the measurement.</li></ul><p>Mean = sum ÷ n. Standard deviation (sample) uses n − 1. %RSD = SD ÷ mean × 100. Report results with sensible significant figures, and do not round during intermediate steps.</p></details>
+<details><summary>Beer–Lambert law</summary><p>For UV-Vis, <code>A = ε·b·c</code>, where A is absorbance, ε the molar absorptivity, b the path length (usually 1 cm) and c the concentration. Absorbance is linear with concentration only over a limited range, typically up to about 1 AU. Above that, dilute the sample.</p></details>
+<details><summary>Common instrumental techniques</summary><table><tr><th>Technique</th><th>What it measures</th><th>Typical use</th></tr><tr><td>UV-Vis spectroscopy</td><td>Light absorbed by chromophores</td><td>Concentration of coloured or UV-absorbing compounds</td></tr><tr><td>FTIR</td><td>Bond vibrations</td><td>Identifying functional groups and materials</td></tr><tr><td>AAS</td><td>Light absorbed by free atoms</td><td>Specific metals (lead, cadmium, copper)</td></tr><tr><td>ICP-OES / ICP-MS</td><td>Atomic emission or ions by mass</td><td>Many elements at trace and ultra-trace levels</td></tr><tr><td>HPLC</td><td>Separation in a liquid mobile phase, then detection</td><td>Drugs, vitamins, additives, non-volatile compounds</td></tr><tr><td>GC</td><td>Separation of volatile compounds in a gas stream</td><td>Solvents, flavours, pesticides, fatty acids</td></tr><tr><td>GC-MS / LC-MS</td><td>Separation plus identification by mass</td><td>Confirming and quantifying unknowns</td></tr><tr><td>Titration</td><td>Volume of reagent that reacts completely</td><td>Acids, bases, hardness, classic assays</td></tr><tr><td>Potentiometry / voltammetry</td><td>Potential or current at an electrode</td><td>pH, ions, trace metals, sensors</td></tr></table></details>
+<details><summary>Concentration units and solution prep</summary><ul><li><b>Molarity (M):</b> mol of solute per litre of solution.</li><li><b>ppm:</b> about 1 mg/L in dilute water solutions. <b>ppb:</b> about 1 µg/L.</li><li><b>% w/v:</b> grams per 100 mL.</li><li><b>Dilution:</b> C1·V1 = C2·V2 (see the Solution prep tab).</li></ul><p>Make standards by serial dilution from one stock, use volumetric flasks, and rinse glassware with the solvent first.</p></details>
+<details><summary>Method validation (ICH Q2 parameters)</summary><p>Pharmaceutical methods are usually validated for specificity, linearity, range, accuracy, precision (repeatability and intermediate precision), LOD, LOQ and robustness. The acceptance limits depend on the method and the regulator, so always use the limits in your own procedure. This app’s defaults (R² 0.995, %RSD 5%, recovery 80–120%) are common starting points, not universal rules.</p></details>
+<details><summary>Green analytical chemistry</summary><p>Green methods cut solvent use, waste and energy: smaller sample sizes, water or ethanol instead of acetonitrile or chlorinated solvents, shorter runs, and direct measurement without extraction where possible. When you compare two methods, include the solvent volume and waste per sample as well as accuracy and cost.</p></details>
+<details><summary>Titration</summary><p>A titration finds an unknown concentration from the volume of a standard solution (titrant) needed to react completely. The <b>equivalence point</b> is where the moles match the reaction stoichiometry. The <b>endpoint</b> is where your indicator or electrode signals it, and the two should be close. Use a primary standard (such as potassium hydrogen phthalate for bases) to standardise the titrant. For slow or insoluble analytes use a back titration: add excess reagent, then titrate what is left. Concentration of analyte = C(titrant) × V(titrant) ÷ (n × V(analyte)), where n is moles of titrant per mole of analyte.</p></details>
+<details><summary>Chromatography basics</summary><ul><li><b>Retention time (tR):</b> when a peak elutes. <b>Dead time (t0):</b> an unretained compound.</li><li><b>Retention factor:</b> k = (tR − t0) ÷ t0. Aim for roughly 2 to 10.</li><li><b>Selectivity:</b> α = k2 ÷ k1. It must be above 1 to separate two peaks.</li><li><b>Resolution:</b> Rs = 2(t2 − t1) ÷ (w1 + w2). Rs of 1.5 or more means baseline separation.</li><li><b>Plate number:</b> N = 16(tR ÷ w)². Higher means sharper peaks and a more efficient column.</li><li>Tailing peaks often point to column damage, silanol interactions or a wrong mobile phase pH. Quantify with peak area unless your method says otherwise.</li></ul></details>
+<details><summary>Spectroscopy practice</summary><ul><li>Measure at λmax, the wavelength of maximum absorbance, for the best sensitivity.</li><li>Zero the instrument with the solvent blank in the same type of cuvette.</li><li>Use quartz cuvettes below about 340 nm. Glass and plastic absorb UV.</li><li>Wipe cuvettes clean, and keep the same orientation each time.</li><li>If absorbance is above about 1 AU, dilute. Very high readings suffer from stray light.</li><li>FTIR: record a background first, ensure good contact on ATR crystals, and compare peaks with reference spectra, not memory.</li></ul></details>
+<details><summary>Good lab practice and safety</summary><ul><li>Record everything at the time: dates, lot numbers, balance readings, instrument settings.</li><li>Calibrate or check balances and pH meters daily. Use class A volumetric glassware for standards.</li><li>Label every container. Never return unused reagent to the stock bottle.</li><li>Read the safety data sheet (SDS) before using a new chemical. Wear a lab coat, eye protection and gloves.</li><li>Add acid to water, never the reverse. Work with volatile or toxic solvents in a fume hood.</li><li>Collect waste by type (halogenated, non-halogenated, aqueous, heavy metals) in labelled containers.</li></ul></details>
+<details><summary>Formula cheat sheet</summary><table><tr><th>Quantity</th><th>Formula</th></tr><tr><td>Beer–Lambert</td><td>A = ε·b·c</td></tr><tr><td>Dilution</td><td>C1·V1 = C2·V2</td></tr><tr><td>Mass for a solution</td><td>g = M × V(L) × molar mass</td></tr><tr><td>Henderson–Hasselbalch</td><td>pH = pKa + log([A−] ÷ [HA])</td></tr><tr><td>%RSD</td><td>SD ÷ mean × 100</td></tr><tr><td>Recovery</td><td>measured ÷ added × 100</td></tr><tr><td>LOD, LOQ</td><td>3.3·s ÷ m, 10·s ÷ m</td></tr><tr><td>95% confidence interval</td><td>mean ± t·s ÷ √n</td></tr><tr><td>Standard addition</td><td>unknown = intercept ÷ slope</td></tr><tr><td>Resolution</td><td>2(t2 − t1) ÷ (w1 + w2)</td></tr></table></details>
+<details><summary>HPLC method development and troubleshooting</summary><table><tr><th>Symptom</th><th>Likely causes</th><th>Try</th></tr><tr><td>High backpressure</td><td>Blocked frit or guard, buffer precipitation, particles</td><td>Replace guard, flush with water then organic, filter samples and mobile phase</td></tr><tr><td>Peak tailing</td><td>Silanol interaction, column void, pH near analyte pKa</td><td>Lower pH, add buffer, use an end-capped column</td></tr><tr><td>Split or fronting peaks</td><td>Sample solvent stronger than mobile phase, overload</td><td>Dissolve in mobile phase, inject less</td></tr><tr><td>Drifting retention</td><td>Temperature, unequilibrated column, evaporating solvent</td><td>Use a column oven, equilibrate 10+ column volumes, cap bottles</td></tr><tr><td>Ghost peaks</td><td>Carry-over, contaminated solvent</td><td>Run blank gradients, strengthen needle wash</td></tr><tr><td>Noisy baseline</td><td>Air bubbles, failing lamp, mixing issues</td><td>Degas, purge pump, check lamp hours</td></tr></table><p>Start with a C18 column, a water/acetonitrile or water/methanol gradient, and a buffer within 1 pH unit of its pKa. Keep the pH at least 2 units from the analyte pKa for stable retention. Run a system suitability check (RSD of replicate injections, tailing factor below 2, Rs above 1.5) before every batch.</p></details>
+<details><summary>Gas chromatography notes</summary><ul><li>Choose the column phase by polarity: non-polar (5% phenyl) for general work, polar (wax) for alcohols, fatty acids and flavours.</li><li>Use split injection for concentrated samples and splitless for trace analysis. Keep the liner clean, since active sites cause tailing.</li><li>Detectors: FID for hydrocarbons, ECD for halogenated compounds, NPD for N and P, TCD for gases, MS for identification.</li><li>Derivatise polar compounds (silylation, methylation) when they tail or do not elute.</li><li>Use an internal standard for splitless or headspace work, where injection varies.</li></ul></details>
+<details><summary>Atomic spectroscopy: AAS, ICP-OES, ICP-MS</summary><ul><li><b>Spectral interference:</b> an overlapping line or molecular ion (for example ArO⁺ on ⁵⁶Fe). Use another wavelength, collision cell mode, or correction equations.</li><li><b>Matrix effects:</b> high dissolved solids suppress signal. Dilute, matrix-match, or use an internal standard (Y, In, Sc, Rh) added to everything.</li><li><b>Chemical interference in flame AAS:</b> phosphate suppresses calcium. Add lanthanum or use a hotter nitrous oxide flame.</li><li><b>Digestion:</b> use trace-metal grade acid (HNO₃, with HCl or H₂O₂ as needed) and a closed-vessel microwave for completeness. Run a certified reference material through it.</li><li>Rinse long enough between samples to avoid memory effects, especially for Hg, B and Ag.</li></ul></details>
+<details><summary>Extraction and clean-up techniques</summary><table><tr><th>Technique</th><th>Principle</th><th>Notes</th></tr><tr><td>Liquid–liquid extraction</td><td>Partition between two immiscible solvents</td><td>Adjust pH so the analyte is neutral; salt out with NaCl</td></tr><tr><td>Solid-phase extraction (SPE)</td><td>Retain on a cartridge, wash, elute</td><td>Steps: condition, load, wash, elute</td></tr><tr><td>QuEChERS</td><td>Acetonitrile extraction, salts, dispersive clean-up</td><td>Pesticides in food</td></tr><tr><td>Protein precipitation</td><td>Add acetonitrile or acid, centrifuge</td><td>Fast but dirty for LC-MS</td></tr><tr><td>Soxhlet / ultrasonic</td><td>Repeated solvent contact with a solid</td><td>Soxhlet is slow and solvent-heavy</td></tr><tr><td>Headspace / SPME</td><td>Sample volatiles from the gas phase</td><td>Control temperature and time strictly</td></tr></table></details>
+<details><summary>Types of titration and endpoint detection</summary><ul><li><b>Acid–base:</b> indicator or pH electrode. Strong acid with strong base ends near pH 7; weak acid with strong base ends above 7.</li><li><b>Complexometric (EDTA):</b> water hardness at pH 10 with Eriochrome Black T; calcium alone at pH 12 with murexide.</li><li><b>Redox:</b> permanganate (self-indicating), dichromate, iodometric (starch added near the end). Iodine is volatile, so keep flasks stoppered.</li><li><b>Precipitation:</b> Mohr (chromate), Volhard (back titration with thiocyanate) and Fajans methods for chloride.</li><li><b>Karl Fischer:</b> water by reaction with iodine and SO₂. Volumetric for above about 1% water, coulometric for trace water.</li><li>Read the burette to 0.01 mL, titrate slowly near the endpoint, and run a blank. Do at least 3 concordant titres (within 0.1 mL).</li></ul></details>
+<details><summary>Electrochemical methods</summary><p>Potentiometry measures potential at nearly zero current. The Nernst equation gives E = E° − (0.05916/n)·log Q at 25 °C. For a pH electrode, calibrate with 2 or 3 buffers that bracket your sample, and check the slope (95–102% of 59.16 mV/pH is good). Ion-selective electrodes need an ionic strength adjuster. Voltammetry (anodic stripping, cyclic) detects trace metals and redox behaviour: pre-concentrate the analyte on the electrode, then strip it off and measure the current. Conductivity measures total ionic content and is used to track titrations and water purity.</p></details>
+<details><summary>Measurement uncertainty</summary><p>Result = best estimate ± expanded uncertainty U. For a calculation made only by multiplying and dividing, add the relative standard uncertainties in quadrature: u(rel) = √(Σ(uᵢ/xᵢ)²). Typical sources are balance, volumetric glassware, calibration, purity of the standard, repeatability and recovery. Expanded uncertainty is U = k·u with k = 2 for about 95% coverage. Use the “Uncertainty propagation” tool in the Chemist tools tab. Report as “2.46 ± 0.08 mg/L (k = 2)”. Never give more digits than the uncertainty supports.</p></details>
+<details><summary>Quality control, control charts and reference materials</summary><ul><li><b>Certified reference material (CRM):</b> a matrix-matched material with a certified value and uncertainty. It is the best check on accuracy and traceability.</li><li><b>Control chart:</b> plot a QC sample result over time against the mean and ±2 SD (warning) and ±3 SD (action) lines.</li><li><b>Common out-of-control signals:</b> one point beyond 3 SD; two of three beyond 2 SD on the same side; seven in a row on one side of the mean; a steady trend up or down.</li><li><b>Batch QC:</b> a calibration verification standard, a method blank, a duplicate and a matrix spike every 10 to 20 samples.</li><li><b>Traceability:</b> keep certificates, lot numbers and expiry dates for every standard.</li></ul></details>
+<details><summary>Significant figures and reporting</summary><ul><li>When multiplying or dividing, keep as many significant figures as the least precise number. When adding or subtracting, keep as many decimal places as the least precise number.</li><li>Leading zeros are not significant. Trailing zeros after a decimal point are.</li><li>Round only at the end. Quote the SD or uncertainty to 1 or 2 significant figures, then round the result to the same decimal place.</li><li>Values below the LOD are reported as “&lt; LOD”. Values between LOD and LOQ are “detected, not quantified”.</li></ul></details>
+<details><summary>Acid–base and solubility quick rules</summary><ul><li>Strong acid: pH = −log C. Weak acid: [H⁺] = √(Ka·C) when ionisation is under 5%, otherwise solve the quadratic (done in the Chemist tools tab).</li><li>Buffer capacity is greatest when pH = pKa, and useful over pKa ± 1.</li><li>For a salt MₐXᵦ, molar solubility s = (Ksp ÷ (aᵃ·bᵇ))^(1/(a+b)). A common ion lowers solubility.</li><li>Ionic strength I = ½ Σ cᵢzᵢ². Activity coefficients fall as I rises, so pH and equilibrium results shift in salty samples.</li></ul></details>
+<details><summary>Worked example</summary><p>Standards at 1, 2, 3, 4 and 5 mg/L give absorbances 0.11, 0.20, 0.31, 0.39 and 0.50. The fit is <code>y = 0.097x + 0.011</code> with R² = 0.9980 and s(y/x) = 0.00796. LOD = 3.3 × 0.00796 ÷ 0.097 = 0.27 mg/L and LOQ = 10 × 0.00796 ÷ 0.097 = 0.82 mg/L. A sample reading 0.25 AU gives (0.25 − 0.011) ÷ 0.097 = 2.46 mg/L. Press “Load example” in the calculator to see it.</p></details>
+<details><summary>How to use the calculator</summary><ol><li>Paste concentration and response, two columns.</li><li>Set the units and your pass limits.</li><li>Read the warnings before the numbers.</li><li>Enter sample responses and a dilution factor.</li><li>Check precision and recovery.</li><li>Download the PDF.</li></ol></details>
+<details><summary>Common mistakes</summary><ul><li>Using fewer than 5 standards or an uneven spread.</li><li>Reporting a sample outside the calibration range.</li><li>Trusting R² without looking at the residuals.</li><li>Forgetting the dilution factor.</li><li>Mixing units between standards and samples.</li><li>Quoting a result below the LOQ as an exact value.</li></ul></details>
+</section>
+</div>
+
+<p class="small">This tool helps with the calculation. Check results against your lab’s own procedure before using them in an official report. Formulas: y = mx + b by least squares, LOD = 3.3·s(y/x)/m, LOQ = 10·s(y/x)/m (ICH Q2 calibration-curve approach).</p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const f=v=>Number.isFinite(v)?String(Number(v.toPrecision(4))):"–";
+let R=null,S=[];
+
+function pairs(t){return t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>l.split(/[\s,;]+/)).filter(a=>a.length>=2&&a[0]!==""&&a[1]!=="").map(a=>[Number(a[0]),Number(a[1])]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]))}
+function list(t){return t.split(/[\s,;]+/).filter(Boolean).map(Number).filter(Number.isFinite)}
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const sd=a=>a.length>1?Math.sqrt(a.reduce((s,v)=>s+(v-mean(a))**2,0)/(a.length-1)):NaN;
+
+function fit(p){
+  const n=p.length,mx=mean(p.map(q=>q[0])),my=mean(p.map(q=>q[1]));
+  let sxx=0,sxy=0,syy=0;
+  p.forEach(([x,y])=>{sxx+=(x-mx)**2;sxy+=(x-mx)*(y-my);syy+=(y-my)**2});
+  if(sxx===0)return null;
+  const m=sxy/sxx,b=my-m*mx;
+  const res=p.map(([x,y])=>y-(m*x+b));
+  const ssr=res.reduce((s,v)=>s+v*v,0);
+  const syx=n>2?Math.sqrt(ssr/(n-2)):NaN;
+  return {n,m,b,res,syx,r2:syy===0?1:1-ssr/syy,lod:3.3*syx/m,loq:10*syx/m,
+    xmin:Math.min(...p.map(q=>q[0])),xmax:Math.max(...p.map(q=>q[0])),
+    ymin:Math.min(...p.map(q=>q[1])),ymax:Math.max(...p.map(q=>q[1])),p};
+}
+
+function plot(pts,line,xl,yl,zero){
+  const W=460,H=300,L=56,Rr=14,T=14,B=44;
+  const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);
+  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  if(line){y0=Math.min(y0,line(x0));y1=Math.max(y1,line(x1))}
+  if(zero){const a=Math.max(Math.abs(y0),Math.abs(y1))||1;y0=-a;y1=a}
+  if(x0===x1){x0-=1;x1+=1}if(y0===y1){y0-=1;y1+=1}
+  const px=x=>L+(x-x0)/(x1-x0)*(W-L-Rr),py=y=>H-B-(y-y0)/(y1-y0)*(H-B-T);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(yl)} versus ${esc(xl)}"><g stroke="var(--line)" stroke-width="1">`;
+  for(let i=0;i<=4;i++){const gy=T+i*(H-B-T)/4,gx=L+i*(W-L-Rr)/4;
+    s+=`<line x1="${L}" y1="${gy}" x2="${W-Rr}" y2="${gy}"/><line x1="${gx}" y1="${T}" x2="${gx}" y2="${H-B}"/>`;}
+  s+=`</g><g fill="var(--mute)" font-size="11" font-family="inherit">`;
+  for(let i=0;i<=4;i++){s+=`<text x="${L-6}" y="${T+i*(H-B-T)/4+4}" text-anchor="end">${f(y1-i*(y1-y0)/4)}</text><text x="${L+i*(W-L-Rr)/4}" y="${H-B+16}" text-anchor="middle">${f(x0+i*(x1-x0)/4)}</text>`}
+  s+=`<text x="${(L+W-Rr)/2}" y="${H-6}" text-anchor="middle" font-size="12">${esc(xl)}</text><text transform="translate(13 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle" font-size="12">${esc(yl)}</text></g>`;
+  if(zero)s+=`<line x1="${L}" x2="${W-Rr}" y1="${py(0)}" y2="${py(0)}" stroke="var(--mute)" stroke-dasharray="4 3"/>`;
+  if(line)s+=`<line x1="${px(x0)}" y1="${py(line(x0))}" x2="${px(x1)}" y2="${py(line(x1))}" stroke="var(--acc)" stroke-width="2"/>`;
+  pts.forEach(q=>s+=`<circle cx="${px(q[0])}" cy="${py(q[1])}" r="4.5" fill="var(--ink)"/>`);
+  return s+"</svg>";
+}
+
+function calc(){
+  const cu=$("cu").value||"conc.",ru=$("ru").value||"response";
+  const p=pairs($("data").value);
+  ["res","samp","prec"].forEach(i=>$(i).hidden=true);
+  R=null;
+  if(p.length<2){return}
+  const r=fit(p);
+  $("res").hidden=false;
+  if(!r){$("eq").textContent="";$("stats").innerHTML="";$("chart").innerHTML="";$("resid").innerHTML="";
+    $("warns").innerHTML='<div class="msg e">All concentrations are the same value. Enter at least two different concentrations.</div>';return}
+  R=r;R.cu=cu;R.ru=ru;
+  $("eq").textContent=`y = ${f(r.m)}x ${r.b<0?"−":"+"} ${f(Math.abs(r.b))}`;
+  const st=[["Slope",f(r.m)],["Intercept",f(r.b)],["R²",r.r2.toFixed(4)],["s(y/x)",f(r.syx)],["LOD ("+cu+")",f(r.lod)],["LOQ ("+cu+")",f(r.loq)],["Points",r.n]];
+  $("stats").innerHTML=st.map(([a,b])=>`<div class="stat"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("");
+  const w=[],lim=Number($("r2lim").value)||0.995;
+  R.flags=w;
+  if(r.n<5)w.push(["w",`Only ${r.n} calibration points. Use at least 5 levels for a reliable curve.`]);
+  if(r.n<3)w.push(["e","LOD and LOQ need at least 3 points."]);
+  if(r.r2<lim)w.push(["w",`R² is ${r.r2.toFixed(4)}, below your limit of ${lim}.`]);
+  if(r.m<=0)w.push(["w","The slope is zero or negative. Check that the columns are concentration then response."]);
+  if(p.some(q=>q[0]<0))w.push(["w","A concentration is negative. Check your data."]);
+  let ch=0;for(let i=1;i<r.res.length;i++)if(r.res[i]*r.res[i-1]<0)ch++;
+  if(r.n>=5&&ch<=1)w.push(["w","The residuals show a pattern, so the response may not be linear over this range."]);
+  if(!w.length)w.push(["g","No warnings. The calibration passes your checks."]);
+  $("warns").innerHTML=w.map(([c,t])=>`<div class="msg ${c}">${esc(t)}</div>`).join("");
+  $("chart").innerHTML=plot(p,x=>r.m*x+r.b,cu,ru,false);
+  $("resid").innerHTML=plot(p.map((q,i)=>[q[0],r.res[i]]),null,cu,"residual ("+ru+")",true);
+  $("samp").hidden=false;$("prec").hidden=false;
+  samples();prec();
+}
+
+function samples(){
+  S=[];
+  if(!R)return;
+  const ys=list($("sy").value),df=Number($("df").value)||1;
+  if(!ys.length){$("sout").innerHTML='<p class="small">Enter a response to get a concentration.</p>';return}
+  const rows=ys.map(y=>{const x=(y-R.b)/R.m*df;return {y,x,out:y<R.ymin||y>R.ymax}});
+  S=rows;
+  let h=`<div class="scroll"><table><tr><th>Response (${esc(R.ru)})</th><th>Concentration (${esc(R.cu)})</th><th>Range</th></tr>`;
+  rows.forEach(r=>h+=`<tr><td>${f(r.y)}</td><td>${f(r.x)}</td><td>${r.out?"Outside calibration range":"Within range"}</td></tr>`);
+  h+="</table></div>";
+  if(rows.some(r=>r.out))h+='<div class="msg w">A response is outside the calibration range. Dilute or re-run with a wider range instead of extrapolating.</div>';
+  if(rows.length>1){const xs=rows.map(r=>r.x),m=mean(xs),s=sd(xs);
+    h+=`<div class="stats"><div class="stat"><span>Mean</span><b>${f(m)}</b></div><div class="stat"><span>SD</span><b>${f(s)}</b></div><div class="stat"><span>%RSD</span><b>${f(s/m*100)}</b></div></div>`;}
+  $("sout").innerHTML=h;
+}
+
+function prec(){
+  let h="";
+  const rep=list($("rep").value),lim=Number($("rsdlim").value)||5;
+  if(rep.length>1){const m=mean(rep),s=sd(rep),rsd=s/m*100;
+    h+=`<div class="stats"><div class="stat"><span>Mean</span><b>${f(m)}</b></div><div class="stat"><span>SD</span><b>${f(s)}</b></div><div class="stat"><span>%RSD</span><b>${f(rsd)}</b></div></div>`;
+    h+=`<div class="msg ${rsd<=lim?"g":"w"}">${rsd<=lim?"Pass":"Fail"}: %RSD ${f(rsd)} against a limit of ${lim}%.</div>`;}
+  const sp=parseFloat($("sp").value),me=parseFloat($("me").value);
+  if(sp>0&&Number.isFinite(me)){const rc=me/sp*100,lo=Number($("reclo").value)||80,hi=Number($("rechi").value)||120;
+    h+=`<div class="stats"><div class="stat"><span>Recovery</span><b>${f(rc)}%</b></div></div><div class="msg ${rc>=lo&&rc<=hi?"g":"w"}">${rc>=lo&&rc<=hi?"Pass":"Fail"}: recovery ${f(rc)}% against ${lo}–${hi}%.</div>`;}
+  $("pout").innerHTML=h||'<p class="small">Enter replicate readings or a spiked and measured amount.</p>';
+}
+
+function pdf(){
+  if(!R||!window.jspdf){return}
+  const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+  let y=18;
+  d.setFontSize(18);d.text("Calibration report",15,y);y+=7;
+  d.setFontSize(9);d.setTextColor(100);d.text("Analytical Chem Toolkit · "+new Date().toLocaleDateString(),15,y);d.setTextColor(0);y+=9;
+  d.setFontSize(11);d.text(`Equation: y = ${f(R.m)}x ${R.b<0?"-":"+"} ${f(Math.abs(R.b))}`,15,y);y+=6;
+  d.text(`R² = ${R.r2.toFixed(4)}    s(y/x) = ${f(R.syx)}    n = ${R.n}`,15,y);y+=6;
+  d.text(`LOD = ${f(R.lod)} ${R.cu}    LOQ = ${f(R.loq)} ${R.cu}`,15,y);y+=9;
+  d.setFontSize(10);d.text(`Concentration (${R.cu})`,15,y);d.text(`Response (${R.ru})`,70,y);d.text("Residual",125,y);y+=2;d.line(15,y,150,y);y+=5;
+  R.p.slice(0,12).forEach((q,i)=>{d.text(f(q[0]),15,y);d.text(f(q[1]),70,y);d.text(f(R.res[i]),125,y);y+=5});
+  y+=4;
+  const gx=25,gy=y,gw=150,gh=75;
+  const xr=R.xmax-R.xmin||1,yr=R.ymax-R.ymin||1;
+  const X=v=>gx+(v-R.xmin)/xr*gw,Y=v=>gy+gh-(v-R.ymin)/yr*gh;
+  d.rect(gx,gy,gw,gh);
+  d.setDrawColor(11,127,134);d.line(X(R.xmin),Y(R.m*R.xmin+R.b),X(R.xmax),Y(R.m*R.xmax+R.b));
+  d.setFillColor(18,38,58);R.p.forEach(q=>d.circle(X(q[0]),Y(q[1]),0.9,"F"));
+  d.setFontSize(8);d.text(R.cu,gx+gw/2,gy+gh+5,{align:"center"});d.text(R.ru,gx-3,gy+gh/2,{angle:90,align:"center"});
+  y=gy+gh+12;d.setFontSize(10);
+  if(S.length){d.text("Sample results",15,y);y+=5;
+    S.slice(0,10).forEach(r=>{d.text(`Response ${f(r.y)}  ->  ${f(r.x)} ${R.cu}${r.out?"  (outside range)":""}`,15,y);y+=5})}
+  y+=3;
+  R.flags.forEach(([c,t])=>{if(y<285){d.text("- "+t,15,y,{maxWidth:180});y+=5}});
+  d.save("calibration-report.pdf");
+}
+
+$("data").addEventListener("input",calc);
+["cu","ru","r2lim"].forEach(i=>$(i).addEventListener("input",calc));
+["sy","df"].forEach(i=>$(i).addEventListener("input",samples));
+["rep","sp","me","rsdlim","reclo","rechi"].forEach(i=>$(i).addEventListener("input",prec));
+$("ex").addEventListener("click",()=>{$("data").value="1\t0.11\n2\t0.20\n3\t0.31\n4\t0.39\n5\t0.50";$("sy").value="0.25";calc()});
+$("file").addEventListener("change",e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{$("data").value=r.result;calc()};r.readAsText(fl)});
+$("pdf").addEventListener("click",pdf);
+function tab(n){["calc","prep","tools","ref","guide"].forEach(k=>{$("tab-"+k).hidden=k!==n;$("b-"+k).setAttribute("aria-pressed",String(k===n))})}
+["calc","prep","tools","ref","guide"].forEach(k=>$("b-"+k).addEventListener("click",()=>tab(k)));
+function dil(){const v=["d1","d2","d3","d4"].map(i=>$(i).value.trim()===""?null:parseFloat($(i).value));const e=v.filter(x=>x===null).length;let o="Leave exactly one box empty.";if(e===1&&v.every(x=>x===null||x>0)){const [a,b,c,d]=v;if(a===null)o="C1 = "+f(c*d/b);else if(b===null)o="V1 = "+f(c*d/a);else if(c===null)o="C2 = "+f(a*b/d);else o="V2 = "+f(a*b/c)}$("dout").textContent=o}
+function mol(){const mw=parseFloat($("mw").value),M=parseFloat($("mm").value),V=parseFloat($("mv").value);$("mout").textContent=(mw>0&&M>0&&V>0)?"Weigh "+f(M*V/1000*mw)+" g, dissolve, and make up to "+f(V)+" mL.":"Enter all three values."}
+["d1","d2","d3","d4"].forEach(i=>$(i).addEventListener("input",dil));
+["mw","mm","mv"].forEach(i=>$(i).addEventListener("input",mol));
+dil();mol();
+const AW={H:1.008,Li:6.94,B:10.81,C:12.011,N:14.007,O:15.999,F:18.998,Na:22.990,Mg:24.305,Al:26.982,Si:28.086,P:30.974,S:32.06,Cl:35.45,K:39.098,Ca:40.078,Ti:47.867,Cr:51.996,Mn:54.938,Fe:55.845,Co:58.933,Ni:58.693,Cu:63.546,Zn:65.38,As:74.922,Se:78.971,Br:79.904,Sr:87.62,Mo:95.95,Ag:107.868,Cd:112.414,Sn:118.71,I:126.904,Ba:137.327,Pt:195.084,Au:196.967,Hg:200.592,Pb:207.2};
+function mm(s){const st=[{}];let i=0;if(!s)return null;while(i<s.length){const c=s[i];if(c==='('||c==='['){st.push({});i++}else if(c===')'||c===']'){i++;const m=s.slice(i).match(/^\d+/);const k=m?+m[0]:1;i+=m?m[0].length:0;const top=st.pop();if(!st.length)return null;for(const e in top)st[st.length-1][e]=(st[st.length-1][e]||0)+top[e]*k}else{const m=s.slice(i).match(/^([A-Z][a-z]?)(\d*)/);if(!m||!(m[1] in AW))return null;st[st.length-1][m[1]]=(st[st.length-1][m[1]]||0)+(m[2]?+m[2]:1);i+=m[0].length}}if(st.length!==1)return null;let t=0;for(const e in st[0])t+=AW[e]*st[0][e];return t}
+const P=parseFloat,ok=(...a)=>a.every(x=>Number.isFinite(x));
+const TL=[
+{t:'Molar mass from formula',h:'Try C6H12O6, Ca(OH)2 or CuSO4. Add hydrate water as H2O inside brackets, for example CuSO4(H2O)5.',i:[['fm','Formula','text','']],r:v=>{const m=mm(v.fm.trim());return m?'Molar mass = <b>'+f(m)+' g/mol</b>':'Enter a valid formula. Case matters: Co is cobalt, CO is carbon monoxide.'}},
+{t:'Concentration converter',h:'Convert mg/L (ppm in dilute water) to molar units and percent.',i:[['c','Concentration (mg/L)','number',''],['w','Molar mass (g/mol)','number','']],r:v=>{const c=P(v.c),w=P(v.w);if(!(c>=0)||!(w>0))return 'Enter both values.';const M=c/1000/w;return f(M)+' mol/L = '+f(M*1000)+' mM = '+f(M*1e6)+' µM<br>'+f(c/10000)+' % w/v'}},
+{t:'Buffer pH (Henderson–Hasselbalch)',h:'pH = pKa + log([base] ÷ [acid]). Valid when the buffer is not very dilute and the ratio is between about 0.1 and 10.',i:[['k','pKa','number',''],['a','Base form [A−]','number',''],['h','Acid form [HA]','number','']],r:v=>{const k=P(v.k),a=P(v.a),h=P(v.h);if(!ok(k)||!(a>0)||!(h>0))return 'Enter pKa and both concentrations.';const r=a/h;return 'pH = <b>'+f(k+Math.log10(r))+'</b>'+(r<0.1||r>10?'<br>Ratio is outside 0.1 to 10, so buffering is weak.':'')}},
+{t:'Beer–Lambert law',h:'A = ε·b·c. Leave exactly one box empty to solve for it. Units: ε in L/(mol·cm), b in cm, c in mol/L.',i:[['A','Absorbance (A)','number',''],['e','Molar absorptivity ε','number',''],['b','Path length b (cm)','number','1'],['c','Concentration c (mol/L)','number','']],r:v=>{const x=['A','e','b','c'].map(k=>v[k].trim()===''?null:P(v[k]));if(x.filter(y=>y===null).length!==1)return 'Leave exactly one box empty.';const [A,e,b,c]=x;let o;if(A===null)o='A = '+f(e*b*c);else if(e===null)o='ε = '+f(A/(b*c));else if(b===null)o='b = '+f(A/(e*c))+' cm';else o='c = '+f(A/(e*b))+' mol/L';return '<b>'+o+'</b>'+(A>1.5?'<br>Absorbance is high. Dilute to stay in the linear range.':'')}},
+{t:'Acid–base titration',h:'Concentration of analyte = C(titrant) × V(titrant) ÷ (n × V(analyte)). n is moles of titrant per mole of analyte: 1 for HCl with NaOH, 2 for H2SO4 with NaOH.',i:[['ct','Titrant concentration (mol/L)','number',''],['vt','Titrant volume at endpoint (mL)','number',''],['va','Analyte volume (mL)','number',''],['n','Moles titrant per mole analyte','number','1']],r:v=>{const a=P(v.ct),b=P(v.vt),c=P(v.va),n=P(v.n);if(!(a>0&&b>0&&c>0&&n>0))return 'Enter all four values.';return 'Analyte = <b>'+f(a*b/(n*c))+' mol/L</b>'}},
+{t:'Standard addition',h:'Use when the matrix changes the signal. One line per point: added concentration, then response. Start with 0 added. The unknown is intercept ÷ slope.',i:[['sa','Added, response (one pair per line)','area',''],['sd','Dilution factor','number','1']],r:v=>{const p=pairs(v.sa);if(p.length<3)return 'Enter at least 3 points (4 or more is better).';const r=fit(p);if(!r||!(r.m>0))return 'The slope must be positive. Check your data.';const d=P(v.sd)||1;return 'Sample concentration = <b>'+f(r.b/r.m*d)+'</b> (same units as the added amounts)<br>R² = '+r.r2.toFixed(4)+(r.b<0?'<br>Negative intercept: check for a blank or baseline problem.':'')}},
+{t:'Statistics and outlier test',h:'Paste replicate results. Gives mean, SD, %RSD, 95% confidence interval and a Q-test (95%) on the most suspect value for 3 to 10 results. For more than 21 results the t value is approximated as 2.0.',i:[['sv','Values (spaces, commas or new lines)','area','']],r:v=>{const a=list(v.sv);if(a.length<3)return 'Enter at least 3 values.';const n=a.length,m=mean(a),s=sd(a),T=[12.706,4.303,3.182,2.776,2.571,2.447,2.365,2.306,2.262,2.228,2.201,2.179,2.160,2.145,2.131,2.120,2.110,2.101,2.093,2.086];const ci=(T[n-2]||2.0)*s/Math.sqrt(n);let o='n = '+n+', mean = <b>'+f(m)+'</b>, SD = '+f(s)+', %RSD = '+f(s/m*100)+'<br>95% CI: '+f(m)+' ± '+f(ci);const q=[0.970,0.829,0.710,0.625,0.568,0.526,0.493,0.466],so=[...a].sort((x,y)=>x-y),rg=so[n-1]-so[0];if(n<=10&&rg>0){const lo=(so[1]-so[0])/rg,hi=(so[n-1]-so[n-2])/rg,Q=Math.max(lo,hi),cr=q[n-3];o+='<br>Q-test: suspect value '+f(hi>=lo?so[n-1]:so[0])+', Q = '+f(Q)+', critical = '+cr+'. '+(Q>cr?'It can be rejected.':'Keep it.')}return o}},
+{t:'Chromatography performance',h:'Enter retention times and baseline peak widths in the same units (minutes or seconds).',i:[['t0','Dead time t0','number',''],['t1','Retention time, peak 1','number',''],['t2','Retention time, peak 2','number',''],['w1','Width, peak 1','number',''],['w2','Width, peak 2','number','']],r:v=>{const t0=P(v.t0),t1=P(v.t1),t2=P(v.t2),w1=P(v.w1),w2=P(v.w2);let o=[];if(ok(t1,t2,w1,w2)&&w1+w2>0){const rs=2*(t2-t1)/(w1+w2);o.push('Resolution Rs = <b>'+f(rs)+'</b> ('+(rs>=1.5?'baseline separation':'peaks overlap')+')');o.push('Plates: N1 = '+f(16*(t1/w1)**2)+', N2 = '+f(16*(t2/w2)**2))}if(ok(t0,t1,t2)&&t0>0&&t1>t0){const k1=(t1-t0)/t0,k2=(t2-t0)/t0;o.push('k1 = '+f(k1)+', k2 = '+f(k2)+', α = '+f(k2/k1))}return o.length?o.join('<br>'):'Enter the times and widths.'}}
+];
+
+const TT=[12.706,4.303,3.182,2.776,2.571,2.447,2.365,2.306,2.262,2.228,2.201,2.179,2.160,2.145,2.131,2.120,2.110,2.101,2.093,2.086];
+const tc=d=>d>=1?(d<=20?TT[d-1]:2.0):NaN;
+const tb=(h,r)=>'<div class=scroll><table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+r.map(a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table></div>';
+const wk=A=>({t:A?'pH of a strong or weak acid':'pH of a strong or weak base',h:A?'Enter the concentration. Add a pKa for a weak monoprotic acid; leave it empty for a strong acid. The quadratic is solved exactly. Ignores water autoionisation below about 1e-6 M.':'Enter the concentration. Add a pKb for a weak base (ammonia is 4.75); leave it empty for a strong base such as NaOH.',i:[['c','Concentration (mol/L)','number',''],['pk',A?'pKa (optional)':'pKb (optional)','number','']],r:v=>{const C=P(v.c);if(!(C>0))return 'Enter a concentration.';const pk=v.pk.trim()===''?null:P(v.pk);let x=C;if(pk!==null){const K=10**-pk;x=(-K+Math.sqrt(K*K+4*K*C))/2}const p=-Math.log10(x);return 'pH = <b>'+f(A?p:14-p)+'</b> (25 °C)'+(pk===null?'':'<br>Ionisation = '+f(x/C*100)+' %')}});
+TL.push(
+wk(true),wk(false),
+{t:'Buffer preparation',h:'Calculates how much acid and base form to mix for a target pH. Add molar masses to get grams. Always check and adjust with a calibrated pH meter.',i:[['ph','Target pH','number',''],['pk','pKa','number',''],['c','Total buffer concentration (mol/L)','number','0.1'],['v','Final volume (mL)','number','1000'],['ma','Molar mass, acid form (optional)','number',''],['mb','Molar mass, base form (optional)','number','']],r:v=>{const ph=P(v.ph),pk=P(v.pk),c=P(v.c),V=P(v.v);if(!ok(ph,pk)||!(c>0)||!(V>0))return 'Enter pH, pKa, concentration and volume.';const q=10**(ph-pk),n=c*V/1000,nb=n*q/(1+q),na=n-nb,ma=P(v.ma),mb=P(v.mb);return 'Base form: <b>'+f(nb*1000)+' mmol</b>'+(ma>0&&mb>0?' = '+f(nb*mb)+' g':'')+'<br>Acid form: <b>'+f(na*1000)+' mmol</b>'+(ma>0&&mb>0?' = '+f(na*ma)+' g':'')+'<br>Ratio [A−]/[HA] = '+f(q)+(Math.abs(ph-pk)>1?'<br>Target is more than 1 unit from the pKa, so capacity is poor.':'')}},
+{t:'Serial dilution planner',h:'Builds a dilution series from one stock. Each tube takes the transfer volume from the previous tube.',i:[['c','Starting concentration','number',''],['d','Dilution factor per step','number','10'],['n','Number of steps','number','5'],['v','Final volume per tube (mL)','number','10']],r:v=>{const c=P(v.c),d=P(v.d),n=Math.min(Math.round(P(v.n)),15),V=P(v.v);if(!(c>0&&d>1&&n>0&&V>0))return 'Enter a starting concentration, a factor above 1, steps and a volume.';const rows=[];for(let i=1;i<=n;i++)rows.push([i,f(c/d**i),f(V/d)+' mL from '+(i===1?'stock':'tube '+(i-1)),f(V-V/d)+' mL']);return tb(['Tube','Concentration','Transfer','Diluent'],rows)}},
+{t:'Concentrated reagent to molarity',h:'Converts % w/w and density to molarity, then gives the volume needed for a diluted solution. Use the label values.',i:[['p','Assay (% w/w)','number',''],['d','Density (g/mL)','number',''],['w','Molar mass (g/mol)','number',''],['m','Target molarity (optional)','number',''],['v','Final volume, mL (optional)','number','']],r:v=>{const p=P(v.p),d=P(v.d),w=P(v.w);if(!(p>0&&d>0&&w>0))return 'Enter assay, density and molar mass.';const M=p/100*d*1000/w;let o='Stock = <b>'+f(M)+' mol/L</b>';const m=P(v.m),V=P(v.v);if(m>0&&V>0)o+='<br>Take <b>'+f(m*V/M)+' mL</b> of stock and make up to '+f(V)+' mL. Add acid to water.';return o}},
+{t:'Percent transmittance and absorbance',h:'A = 2 − log10(%T). Leave one box empty.',i:[['t','Transmittance (%T)','number',''],['a','Absorbance (A)','number','']],r:v=>{const t=v.t.trim(),a=v.a.trim();if((t===''))return a===''?'Enter one value.':'%T = <b>'+f(100*10**-P(a))+'</b>';if(a==='')return P(t)>0?'A = <b>'+f(2-Math.log10(P(t)))+'</b>':'%T must be above 0.';return 'Leave one box empty.'}},
+{t:'Detection limit from blank replicates',h:'Paste blank responses and give the calibration slope. LOD = 3·SD(blank)/slope, LOQ = 10·SD(blank)/slope.',i:[['b','Blank responses','area',''],['m','Calibration slope','number','']],r:v=>{const a=list(v.b),m=P(v.m);if(a.length<7||!(m>0))return 'Enter at least 7 blank readings and a positive slope (10 is better).';const s=sd(a);return 'Blank mean = '+f(mean(a))+', SD = '+f(s)+'<br>LOD = <b>'+f(3*s/m)+'</b><br>LOQ = <b>'+f(10*s/m)+'</b>'}},
+{t:'Compare a mean with a certified value',h:'One-sample t-test at 95%. Use it to check a method against a CRM or known standard.',i:[['v','Replicate results','area',''],['r','Certified or true value','number','']],r:v=>{const a=list(v.v),mu=P(v.r);if(a.length<3||!ok(mu))return 'Enter at least 3 results and the true value.';const n=a.length,m=mean(a),s=sd(a),t=Math.abs(m-mu)/(s/Math.sqrt(n)),c=tc(n-1);return 'Mean = '+f(m)+', bias = '+f((m-mu)/mu*100)+' %<br>t = '+f(t)+', critical = '+f(c)+'<br><b>'+(t>c?'Significant difference: a systematic error is likely.':'No significant difference at 95%.')+'</b>'}},
+{t:'Compare two methods or analysts',h:'Welch t-test at 95% plus the F ratio of variances. Paste two sets of results.',i:[['a','Set A','area',''],['b','Set B','area','']],r:v=>{const a=list(v.a),b=list(v.b);if(a.length<3||b.length<3)return 'Enter at least 3 results in each set.';const n1=a.length,n2=b.length,s1=sd(a),s2=sd(b),q1=s1*s1/n1,q2=s2*s2/n2,se=Math.sqrt(q1+q2);if(!(se>0))return 'The sets have no spread.';const t=Math.abs(mean(a)-mean(b))/se,df=Math.floor((q1+q2)**2/(q1*q1/(n1-1)+q2*q2/(n2-1))),c=tc(df),F=Math.max(s1,s2)**2/Math.min(s1,s2)**2;return 'Mean A = '+f(mean(a))+', mean B = '+f(mean(b))+'<br>t = '+f(t)+', df ≈ '+df+', critical ≈ '+f(c)+'<br>F = '+f(F)+' (compare with an F table)<br><b>'+(t>c?'The means differ significantly.':'No significant difference at 95%.')+'</b>'}},
+{t:'Uncertainty propagation (× and ÷)',h:'One line per input: value, standard uncertainty. Valid when the result is a product or quotient of the inputs. Add the result to get the absolute uncertainty.',i:[['u','Value, uncertainty (one pair per line)','area',''],['r','Calculated result (optional)','number','']],r:v=>{const p=pairs(v.u);if(p.length<2||p.some(q=>!(q[0]!==0)))return 'Enter at least 2 pairs with non-zero values.';const rel=Math.sqrt(p.reduce((s,q)=>s+(q[1]/q[0])**2,0)),R=P(v.r);let o='Relative standard uncertainty = <b>'+f(rel*100)+' %</b><br>Expanded (k = 2) = '+f(2*rel*100)+' %';if(R)o+='<br>Result = <b>'+f(R)+' ± '+f(2*rel*Math.abs(R))+'</b> (k = 2)';return o}},
+{t:'EDTA water hardness',h:'Total hardness as mg/L CaCO3 from an EDTA titration (1:1 with Ca and Mg).',i:[['c','EDTA concentration (mol/L)','number','0.01'],['v','EDTA volume (mL)','number',''],['s','Sample volume (mL)','number','50']],r:v=>{const c=P(v.c),V=P(v.v),s=P(v.s);if(!(c>0&&V>0&&s>0))return 'Enter all values.';const h=c*V*100.09*1000/s;return 'Hardness = <b>'+f(h)+' mg/L as CaCO3</b><br>'+(h<60?'Soft':h<120?'Moderately hard':h<180?'Hard':'Very hard')+' (common classification)'}},
+{t:'Back titration',h:'Excess reagent is added, then the leftover is titrated. Moles analyte = (reagent added − leftover) ÷ stoichiometric ratio.',i:[['c1','Reagent concentration (mol/L)','number',''],['v1','Reagent volume added (mL)','number',''],['c2','Back-titrant concentration (mol/L)','number',''],['v2','Back-titrant volume (mL)','number',''],['n','Moles back-titrant per mole leftover reagent','number','1'],['s','Moles reagent per mole analyte','number','1'],['va','Sample volume (mL)','number','']],r:v=>{const c1=P(v.c1),v1=P(v.v1),c2=P(v.c2),v2=P(v.v2),n=P(v.n),s=P(v.s),va=P(v.va);if(!(c1>0&&v1>0&&c2>0&&v2>0&&n>0&&s>0))return 'Enter the reagent and titrant values.';const m=(c1*v1-c2*v2/n)/s;let o='Analyte = <b>'+f(m)+' mmol</b>';if(va>0)o+=' = <b>'+f(m/va)+' mol/L</b>';return m<0?'Negative result: the titre is larger than the reagent added. Check the data.':o}},
+{t:'Gravimetric analysis',h:'% analyte = mass of precipitate × (analyte molar mass × atoms per formula) ÷ precipitate molar mass ÷ sample mass × 100.',i:[['mp','Precipitate mass (g)','number',''],['wp','Precipitate molar mass','number',''],['wa','Analyte molar mass','number',''],['k','Analyte atoms per precipitate formula','number','1'],['ms','Sample mass (g)','number','']],r:v=>{const mp=P(v.mp),wp=P(v.wp),wa=P(v.wa),k=P(v.k),ms=P(v.ms);if(!(mp>0&&wp>0&&wa>0&&k>0&&ms>0))return 'Enter all values.';const gf=k*wa/wp;return 'Gravimetric factor = '+f(gf)+'<br>Analyte = <b>'+f(mp*gf/ms*100)+' %</b> of the sample'}},
+{t:'Nernst equation',h:'E = E° − (RT ÷ nF)·ln Q. Q is the reaction quotient (products ÷ reactants, using concentrations).',i:[['e','Standard potential E° (V)','number',''],['n','Electrons transferred n','number','1'],['q','Reaction quotient Q','number',''],['t','Temperature (°C)','number','25']],r:v=>{const e=P(v.e),n=P(v.n),q=P(v.q),T=P(v.t)+273.15;if(!ok(e,T)||!(n>0)||!(q>0))return 'Enter E°, n, Q and temperature.';const E=e-8.314462*T/(n*96485.33)*Math.log(q);return 'E = <b>'+f(E)+' V</b><br>Slope = '+f(2.302585*8.314462*T/(n*96485.33)*1000)+' mV per decade'}},
+{t:'Solubility from Ksp',h:'For a salt with a cations and b anions: s = (Ksp ÷ (aᵃ·bᵇ))^(1/(a+b)). Pure water, no side reactions.',i:[['k','Ksp','text',''],['a','Cations per formula (a)','number','1'],['b','Anions per formula (b)','number','1']],r:v=>{const k=Number(v.k),a=P(v.a),b=P(v.b);if(!(k>0&&a>0&&b>0))return 'Enter Ksp (for example 1.8e-10) and the ion counts.';const s=(k/(a**a*b**b))**(1/(a+b));return 'Molar solubility = <b>'+s.toExponential(3)+' mol/L</b><br>[cation] = '+(a*s).toExponential(3)+', [anion] = '+(b*s).toExponential(3)}},
+{t:'Ionic strength and activity coefficient',h:'One line per ion: concentration (mol/L), charge. I = ½ Σ c·z². Activity coefficients use the Davies equation (good to about I = 0.5).',i:[['s','Concentration, charge (one ion per line)','area','']],r:v=>{const p=pairs(v.s);if(!p.length)return 'Example: 0.1, 1 then 0.1, -1 for 0.1 M NaCl.';const I=0.5*p.reduce((a,q)=>a+q[0]*q[1]**2,0),g=z=>10**(-0.509*z*z*(Math.sqrt(I)/(1+Math.sqrt(I))-0.3*I));return 'I = <b>'+f(I)+' mol/L</b><br>γ (z = ±1) = '+f(g(1))+', γ (z = ±2) = '+f(g(2))+', γ (z = ±3) = '+f(g(3))}},
+{t:'Internal standard quantitation',h:'RF = (A_analyte ÷ A_IS) ÷ (C_analyte ÷ C_IS) from a standard. Then C = (A ÷ A_IS in sample) ÷ RF × C_IS.',i:[['aa','Standard: analyte peak area','number',''],['ai','Standard: IS peak area','number',''],['ca','Standard: analyte conc.','number',''],['ci','Standard: IS conc.','number',''],['sa','Sample: analyte peak area','number',''],['si','Sample: IS peak area','number',''],['cs','Sample: IS conc.','number','']],r:v=>{const x=['aa','ai','ca','ci','sa','si','cs'].map(k=>P(v[k]));if(!x.every(y=>y>0))return 'Enter all seven values.';const [aa,ai,ca,ci,sa,si,cs]=x,rf=(aa/ai)/(ca/ci);return 'RF = '+f(rf)+'<br>Sample concentration = <b>'+f(sa/si/rf*cs)+'</b> (units of the standard)'}},
+{t:'Peak shape and column efficiency',h:'Plate count from half-height width: N = 5.54·(tR ÷ w½)². Tailing factor Tf = W0.05 ÷ (2f). HETP = column length ÷ N.',i:[['t','Retention time tR','number',''],['wh','Width at half height (same units)','number',''],['w5','Width at 5% height W0.05','number',''],['f','Front half-width f at 5% height','number',''],['l','Column length (mm)','number','']],r:v=>{const t=P(v.t),wh=P(v.wh),w5=P(v.w5),fr=P(v.f),L=P(v.l);let o=[];if(t>0&&wh>0){const N=5.54*(t/wh)**2;o.push('N = <b>'+f(N)+'</b> plates');if(L>0)o.push('HETP = '+f(L/N*1000)+' µm')}if(w5>0&&fr>0){const T=w5/(2*fr);o.push('Tailing factor = <b>'+f(T)+'</b> ('+(T<=1.5?'good':T<=2?'acceptable for many methods':'poor')+')')}return o.length?o.join('<br>'):'Enter the peak data.'}},
+{t:'Peak area percent',h:'Paste peak areas to get area % of each peak (assumes equal response, so it is a purity estimate only).',i:[['a','Peak areas','area','']],r:v=>{const a=list(v.a);if(a.length<2)return 'Enter at least 2 peak areas.';const t=a.reduce((s,x)=>s+x,0);return tb(['Peak','Area','Area %'],a.map((x,i)=>[i+1,f(x),f(x/t*100)]))}},
+{t:'Percent error, yield and purity',h:'Percent error = (measured − true) ÷ true × 100. Purity-corrected mass = mass needed ÷ (purity ÷ 100).',i:[['m','Measured value','number',''],['t','True value','number',''],['n','Mass needed (g)','number',''],['p','Reagent purity (%)','number','100']],r:v=>{const m=P(v.m),t=P(v.t),n=P(v.n),p=P(v.p);let o=[];if(ok(m)&&t!==0&&ok(t))o.push('Error = <b>'+f((m-t)/t*100)+' %</b>; recovery = '+f(m/t*100)+' %');if(n>0&&p>0)o.push('Weigh <b>'+f(n/(p/100))+' g</b> of reagent for '+f(n)+' g of pure compound');return o.length?o.join('<br>'):'Enter values for either calculation.'}}
+);
+TL.forEach((o,k)=>{const s=document.createElement('section');s.className='card';s.innerHTML=`<h2>${o.t}</h2><p class='small'>${o.h}</p>`+o.i.map(([id,l,ty,d])=>`<label for='t${k}${id}'>${l}</label>`+(ty==='area'?`<textarea id='t${k}${id}' style='min-height:90px'></textarea>`:`<input id='t${k}${id}' type='${ty}' ${ty==='number'?"step='any'":''} value='${d}'>`)).join('')+`<div class='msg g' id='o${k}' style='margin-top:10px'></div>`;$('tab-tools').appendChild(s);const run=()=>{const v={};o.i.forEach(([id])=>v[id]=$('t'+k+id).value);$('o'+k).innerHTML=o.r(v)};o.i.forEach(([id])=>$('t'+k+id).addEventListener('input',run));run()});
+const fl=document.createElement('input');fl.placeholder='Filter '+TL.length+' tools (try pH, titration, HPLC, uncertainty)';fl.setAttribute('aria-label','Filter tools');fl.style.marginBottom='14px';fl.addEventListener('input',()=>{const q=fl.value.toLowerCase();document.querySelectorAll('#tab-tools section').forEach(e=>e.hidden=!(e.querySelector('h2').textContent+' '+e.querySelector('p').textContent).toLowerCase().includes(q))});$('tab-tools').prepend(fl);
+$("theme").addEventListener("click",()=>{const r=document.documentElement,dark=getComputedStyle(r).getPropertyValue("--bg").trim()==="#0e1a24";r.setAttribute("data-theme",dark?"light":"dark")});
+</script>
+</body>
+</html>
